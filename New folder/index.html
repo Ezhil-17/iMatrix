@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartPayroll - HRMS & Payroll Portal</title>
+  <!-- Plus Jakarta Sans Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS (XLSX) CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Login Backdrop -->
+  <div class="login-backdrop" id="login-view">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">
+          <i data-lucide="wallet" style="color: white; width: 26px; height: 26px;"></i>
+        </div>
+      </div>
+      <h2>SmartPayroll</h2>
+      <p class="login-subtitle">HR Portal Authentication</p>
+      
+      <form id="login-form" style="width: 100%;">
+        <div class="form-group">
+          <label for="login-id">HR ID / Username</label>
+          <div class="search-input-container" style="margin-bottom: 0;">
+            <i data-lucide="user" style="left: 14px; color: var(--slate-400);"></i>
+            <input type="text" class="form-control" id="login-id" placeholder="Enter HR ID..." style="padding-left: 44px;" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="search-input-container" style="margin-bottom: 0;">
+            <i data-lucide="lock" style="left: 14px; color: var(--slate-400);"></i>
+            <input type="password" class="form-control" id="login-password" placeholder="Enter Password..." style="padding-left: 44px;" required>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 12px;">
+          Authenticate <i data-lucide="log-in" style="width: 16px; height: 16px;"></i>
+        </button>
+      </form>
+      
+      <div class="login-footer">
+        <p>Demo Credentials:</p>
+        <p><b>ID:</b> admin | <b>Password:</b> admin</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="app-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <i data-lucide="wallet" style="color: white; width: 22px; height: 22px;"></i>
+      </div>
+      <div class="logo-text">
+        <h1>SmartPayroll</h1>
+        <span>HRMS & Payroll</span>
+      </div>
+    </div>
+    
+    <ul class="sidebar-menu">
+      <li class="sidebar-menu-item active" data-view="dashboard">
+        <a href="#dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-menu-item" data-view="employees">
+        <a href="#employees">
+          <i data-lucide="users"></i>
+          <span>Employees</span>
+        </a>
+      </li>
+      <li class="sidebar-menu-item" data-view="attendance">
+        <a href="#attendance">
+          <i data-lucide="calendar"></i>
+          <span>Attendance</span>
+        </a>
+      </li>
+      <li class="sidebar-menu-item" data-view="payroll-run">
+        <a href="#payroll-run">
+          <i data-lucide="calculator"></i>
+          <span>Payroll Run</span>
+        </a>
+      </li>
+      <li class="sidebar-menu-item" data-view="payslips">
+        <a href="#payslips">
+          <i data-lucide="file-text"></i>
+          <span>Payslips</span>
+        </a>
+      </li>
+      <li class="sidebar-menu-item" data-view="settings">
+        <a href="#settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </li>
+      <li class="sidebar-menu-item" id="sidebar-logout-btn">
+        <a href="#logout" style="color: var(--danger);">
+          <i data-lucide="log-out" style="color: var(--danger);"></i>
+          <span style="color: var(--danger);">Logout</span>
+        </a>
+      </li>
+    </ul>
+    
+    <div class="sidebar-footer">
+      <p>&copy; 2026 iMatrix Technology Solutions</p>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <button class="mobile-menu-toggle" id="menu-toggle">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="period-badge" id="change-period-btn">
+          <span class="period-label">Payroll Period</span>
+          <span class="period-value" id="current-period-display">
+            July 2026 <i data-lucide="chevron-down"></i>
+          </span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="action-buttons">
+          <button class="btn btn-secondary btn-sm" id="header-upload-btn">
+            <i data-lucide="upload-cloud"></i> Upload Attendance
+          </button>
+          <button class="btn btn-primary btn-sm" id="header-run-btn">
+            Run Payroll <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+        
+        <div class="user-profile">
+          <div class="user-info">
+            <div class="user-name">Naveen</div>
+            <div class="user-role">HR Admin</div>
+          </div>
+          <div class="user-avatar">HR</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Router Panels -->
+    <div class="content-body">
+      
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="dashboard-view" class="view-section active">
+        <div class="page-title-block">
+          <div>
+            <h2>Payroll Dashboard</h2>
+            <p id="dashboard-subtitle">Overview for July 2026</p>
+          </div>
+        </div>
+        
+        <!-- Stats Widgets -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-data">
+              <span class="stat-title">Total Employees</span>
+              <span class="stat-value" id="stat-total-employees">12</span>
+            </div>
+            <div class="stat-icon primary">
+              <i data-lucide="users"></i>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-data">
+              <span class="stat-title">Payroll (Net)</span>
+              <span class="stat-value" id="stat-total-net">₹1,23,496</span>
+            </div>
+            <div class="stat-icon success">
+              <i data-lucide="wallet"></i>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-data">
+              <span class="stat-title">Gross Salary Base</span>
+              <span class="stat-value" id="stat-total-gross">₹1,20,000</span>
+            </div>
+            <div class="stat-icon warning">
+              <i data-lucide="trending-up"></i>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-data">
+              <span class="stat-title">Avg Attendance</span>
+              <span class="stat-value" id="stat-avg-attendance">100%</span>
+            </div>
+            <div class="stat-icon primary">
+              <i data-lucide="calendar-check"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="dashboard-grid">
+          <!-- Recent Payroll Table -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Payroll Preview</h3>
+              <button class="btn btn-secondary btn-sm" id="view-all-payroll-btn">View all</button>
+            </div>
+            <div class="card-body">
+              <div class="table-container">
+                <table class="data-table" id="dashboard-preview-table">
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Designation</th>
+                      <th>Days Present</th>
+                      <th>Gross Base</th>
+                      <th>Net Salary</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Injected by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Column: Quick Actions & Chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Quick Actions</h3>
+            </div>
+            <div class="card-body">
+              <div class="quick-actions-container">
+                <button class="quick-action-btn" id="action-import-excel">
+                  <i data-lucide="file-spreadsheet"></i>
+                  <span>Import Attendance Excel</span>
+                </button>
+                <button class="quick-action-btn" id="action-add-employee">
+                  <i data-lucide="user-plus"></i>
+                  <span>Add New Employee</span>
+                </button>
+                <button class="quick-action-btn" id="action-export-payroll">
+                  <i data-lucide="download"></i>
+                  <span>Export Salary Registry</span>
+                </button>
+                <button class="quick-action-btn" id="action-download-slips">
+                  <i data-lucide="files"></i>
+                  <span>Bulk Download Payslips</span>
+                </button>
+              </div>
+              <div style="margin-top: 30px; height: 180px; position: relative;">
+                <canvas id="dept-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. EMPLOYEES VIEW -->
+      <section id="employees-view" class="view-section">
+        <div class="page-title-block">
+          <div>
+            <h2>Employees</h2>
+            <p id="employee-count-sub">12 employees on record</p>
+          </div>
+          <button class="btn btn-primary" id="add-employee-btn">
+            <i data-lucide="plus"></i> Add Employee
+          </button>
+        </div>
+        
+        <div class="card">
+          <div class="card-body">
+            <div class="search-wrapper">
+              <div class="search-input-container">
+                <i data-lucide="search"></i>
+                <input type="text" class="form-control" id="employee-search" placeholder="Search employees by name, ID or designation...">
+              </div>
+              <select class="form-control" id="employee-dept-filter" style="max-width: 180px;">
+                <option value="all">All Departments</option>
+                <option value="Operations">Operations</option>
+                <option value="Production">Production</option>
+                <option value="HR">HR</option>
+              </select>
+            </div>
+            
+            <div class="table-container">
+              <table class="data-table" id="employees-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Salary</th>
+                    <th>Tea Days</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ATTENDANCE VIEW -->
+      <section id="attendance-view" class="view-section">
+        <div class="page-title-block">
+          <div>
+            <h2>Attendance</h2>
+            <p>Upload an Excel sheet or edit days present & overtime hours directly.</p>
+          </div>
+          <button class="btn btn-secondary" id="download-template-btn">
+            <i data-lucide="download"></i> Download Template
+          </button>
+        </div>
+        
+        <!-- Drag & Drop Upload Zone -->
+        <div class="card">
+          <div class="card-body">
+            <div class="upload-zone" id="attendance-upload-zone">
+              <input type="file" id="attendance-file-input" accept=".xlsx, .xls" style="display: none;">
+              <div class="upload-icon">
+                <i data-lucide="upload-cloud" style="width: 32px; height: 32px;"></i>
+              </div>
+              <h4>Drop attendance Excel here</h4>
+              <p>.xlsx or .xls with columns: <b>Employee ID</b> (optional) or <b>Name</b>, <b>Days Present</b>, <b>OT Hours</b>, and <b>Tea Days</b></p>
+              <button class="btn btn-primary btn-sm" id="browse-files-btn">Choose File</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Attendance Register List -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Attendance Register</h3>
+            <span class="badge badge-primary" id="attendance-month-badge">June 2026</span>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table class="data-table" id="attendance-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Days Present (Max 31)</th>
+                    <th>Tea Days</th>
+                    <th>OT Hours</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected by JS with numeric inputs -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer" style="display: flex; justify-content: flex-end; gap: 12px;">
+            <button class="btn btn-secondary" id="reset-attendance-btn">Reset</button>
+            <button class="btn btn-primary" id="save-attendance-btn">Save & Re-calculate</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PAYROLL RUN VIEW -->
+      <section id="payroll-run-view" class="view-section">
+        <div class="page-title-block">
+          <div>
+            <h2>Payroll Run &mdash; <span id="payroll-run-title-month">July 2026</span></h2>
+            <p>Calculated automatically from attendance and allowance parameters.</p>
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-secondary" id="export-excel-btn">
+              <i data-lucide="file-spreadsheet"></i> Export Excel
+            </button>
+            <button class="btn btn-primary" id="run-payroll-confirm-btn">
+              Run Payroll & Save
+            </button>
+          </div>
+        </div>
+        
+        <!-- Stats Widgets -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-data">
+              <span class="stat-title">Employees</span>
+              <span class="stat-value" id="run-stat-employees">12</span>
+            </div>
+            <div class="stat-icon primary"><i data-lucide="users"></i></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-data">
+              <span class="stat-title">Total Gross</span>
+              <span class="stat-value" id="run-stat-gross">₹1,20,000</span>
+            </div>
+            <div class="stat-icon warning"><i data-lucide="trending-up"></i></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-data">
+              <span class="stat-title">Total Net Pay</span>
+              <span class="stat-value" id="run-stat-net">₹1,23,496</span>
+            </div>
+            <div class="stat-icon success"><i data-lucide="wallet"></i></div>
+          </div>
+        </div>
+        
+        <!-- Salary Registry Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Salary Register</h3>
+            <span class="badge badge-success">Draft Mode</span>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table class="data-table" id="payroll-run-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Salary</th>
+                    <th>Per Day</th>
+                    <th>Days</th>
+                    <th>Base Earned</th>
+                    <th>Tea</th>
+                    <th>OT Hrs</th>
+                    <th>OT Amt</th>
+                    <th>Net Pay</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PAYSLIPS VIEW -->
+      <section id="payslips-view" class="view-section">
+        <div class="page-title-block">
+          <div>
+            <h2>Payslips</h2>
+            <p>Download professional, system-generated PDFs. Save the run to persist it.</p>
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-secondary" id="save-run-btn">
+              <i data-lucide="save"></i> Save Run
+            </button>
+            <button class="btn btn-primary" id="download-all-slips-btn">
+              <i data-lucide="download"></i> Download All
+            </button>
+          </div>
+        </div>
+        
+        <!-- Saved runs table -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Saved Payroll Runs</h3>
+            <span id="saved-runs-count" class="badge badge-primary">0 runs in database</span>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table class="data-table" id="saved-runs-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th>Company</th>
+                    <th>Employees</th>
+                    <th>Total Net</th>
+                    <th>Date Saved</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Search and Payslip Grid -->
+        <div class="search-wrapper">
+          <div class="search-input-container">
+            <i data-lucide="search"></i>
+            <input type="text" class="form-control" id="payslip-search" placeholder="Search employee payslips by name...">
+          </div>
+        </div>
+        
+        <div class="payslip-grid" id="payslip-cards-container">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS VIEW -->
+      <section id="settings-view" class="view-section">
+        <div class="page-title-block">
+          <div>
+            <h2>Settings</h2>
+            <p>Configure organizational parameters, calculation formulas, and general properties.</p>
+          </div>
+        </div>
+        
+        <div class="settings-grid">
+          <!-- General Organization details -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Organization Configuration</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="set-company-name">Company Name</label>
+                <input type="text" class="form-control" id="set-company-name" value="iMatrix Technology Solutions">
+              </div>
+              <div class="form-group">
+                <label for="set-company-address">Company Address</label>
+                <input type="text" class="form-control" id="set-company-address" value="Porur, Chennai.">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="set-currency">Currency Symbol</label>
+                  <input type="text" class="form-control" id="set-currency" value="₹">
+                </div>
+                <div class="form-group">
+                  <label for="set-period">Active Period</label>
+                  <input type="text" class="form-control" id="set-period" value="June 2026">
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Payroll Rule Details -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Calculation Parameters</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="set-tea-rate">Shift Allowance Rate / Day</label>
+                  <input type="number" class="form-control" id="set-tea-rate" value="24" step="1">
+                </div>
+                <div class="form-group">
+                  <label for="set-days-month">Base Days in Month</label>
+                  <input type="number" class="form-control" id="set-days-month" value="30" step="1">
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="set-work-hours">Daily Work Hours</label>
+                  <input type="number" class="form-control" id="set-work-hours" value="8" step="1">
+                </div>
+                <div class="form-group">
+                  <label for="set-additional-expenses">Additional Expenses</label>
+                  <input type="number" class="form-control" id="set-additional-expenses" value="2000" step="1">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div style="display: flex; justify-content: flex-end;">
+          <button class="btn btn-primary" id="save-settings-btn">
+            <i data-lucide="check"></i> Save Settings
+          </button>
+        </div>
+      </section>
+      
+    </div>
+  </main>
+
+  <!-- ADD / EDIT EMPLOYEE MODAL -->
+  <div class="modal-backdrop" id="employee-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="employee-modal-title">Add New Employee</h3>
+        <button class="modal-close" id="employee-modal-close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="employee-form">
+          <input type="hidden" id="emp-action" value="add">
+          <input type="hidden" id="emp-uuid">
+          
+          <div class="form-group">
+            <label for="emp-id-input">Employee ID</label>
+            <input type="text" class="form-control" id="emp-id-input" placeholder="e.g. EMP0013" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="emp-name-input">Employee Name</label>
+            <input type="text" class="form-control" id="emp-name-input" placeholder="e.g. John Doe" required>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="emp-designation-input">Designation</label>
+              <input type="text" class="form-control" id="emp-designation-input" placeholder="e.g. Specialist" required>
+            </div>
+            <div class="form-group">
+              <label for="emp-dept-input">Department</label>
+              <select class="form-control" id="emp-dept-input" required>
+                <option value="Operations">Operations</option>
+                <option value="Production">Production</option>
+                <option value="HR">HR</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="emp-salary-input">Monthly Base Salary</label>
+              <input type="number" class="form-control" id="emp-salary-input" placeholder="e.g. 10000" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="emp-teadays-input">Tea Days (Worked Days)</label>
+              <input type="number" class="form-control" id="emp-teadays-input" placeholder="e.g. 26" min="0" max="31" required>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="employee-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="employee-modal-save">Save Employee</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Main JavaScript App Code -->
+  <script src="app.js"></script>
+</body>
+</html>
